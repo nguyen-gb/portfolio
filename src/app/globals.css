@@ -3,6 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --glide:cubic-bezier(.22,.8,.24,1);
   --bg: #f7f6f2;
   --bg-elevated: #ffffff;
   --bg-subtle: #efede6;
@@ -104,8 +105,45 @@ body {
   }
 }
 
-/* Print optimization for /resume */
+.resume-layer {
+  position:fixed; inset:0; z-index:10; overflow:auto; overscroll-behavior:contain;
+  background:var(--bg); outline:none;
+}
+@media screen {
+  html:has(.resume-layer) { overflow:hidden; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .resume-layer {
+    opacity:1;
+    transition:opacity .42s ease,background-color .4s ease;
+  }
+  .resume-layer .resume {
+    transition:opacity .3s .1s ease,background-color .36s ease,color .36s ease;
+  }
+  .resume .print-container,.resume .no-print {
+    transition:opacity .32s ease, translate .5s var(--glide), background-color .36s ease,
+      border-color .36s ease;
+  }
+  @starting-style {
+    .resume-layer,.resume-layer .resume { opacity:0; }
+    .resume .print-container,.resume .no-print { opacity:0; translate:0 24px; }
+  }
+  .resume-layer[data-open=false] { opacity:0; transition-duration:.34s; }
+  .resume-layer[data-open=false] .resume { opacity:0; transition:opacity .18s ease; }
+  .resume-layer[data-open=false] .resume .print-container {
+    translate:0 16px; transition-duration:.34s;
+  }
+  .resume { transition:background-color .36s ease,color .36s ease; }
+  .resume :is(h1,h2,h3,p,div,span,button,a,ul,section,header):not(.no-print,.print-container) {
+    transition:color .32s,background-color .32s,border-color .32s,box-shadow .25s,opacity .25s;
+  }
+  .resume[data-changing=true] .print-container { opacity:0; transition-duration:.12s; }
+}
+
+/* Keep the complete CV in normal flow when printing from the lake. */
 @media print {
+  .resume-layer { position:static; overflow:visible; }
+  body:has(.resume-layer) .journey { display:none; }
   body {
     background: #ffffff !important;
     color: #111111 !important;

@@ -1,157 +1,19 @@
 export type Locale = "en" | "vi";
 
-export type ExhibitId =
-  | "intro"
-  | "enterprise-ai"
-  | "products"
-  | "experience"
-  | "contact";
+export const CHAPTERS = [
+  { id: "intro", scene: "bay", shortLabel: { en: "About", vi: "Giới thiệu" },
+    title: { en: "Tran Van Nguyen", vi: "Trần Văn Nguyên" } },
+  { id: "enterprise-ai", scene: "falls", shortLabel: { en: "AI Systems", vi: "Hệ thống AI" },
+    title: { en: "GenAI & VoiceBot", vi: "GenAI & VoiceBot" } },
+  { id: "products", scene: "autumn", shortLabel: { en: "Projects", vi: "Dự án" },
+    title: { en: "OnlySpeak & NHCinema", vi: "OnlySpeak & NHCinema" } },
+  { id: "experience", scene: "dusk", shortLabel: { en: "Experience", vi: "Kinh nghiệm" },
+    title: { en: "Work & Education", vi: "Công việc & Học vấn" } },
+  { id: "contact", scene: "moon", shortLabel: { en: "Contact", vi: "Liên hệ" },
+    title: { en: "Get in Touch", vi: "Liên hệ" } },
+] as const;
 
-export interface ExhibitPanel {
-  id: ExhibitId;
-  index: string;
-  x: number;
-  shortLabel: Record<Locale, string>;
-  eyebrow: Record<Locale, string>;
-  title: Record<Locale, string>;
-  subtitle: Record<Locale, string>;
-  posterStat: string;
-  posterStatLabel: Record<Locale, string>;
-  posterLines: Record<Locale, string[]>;
-}
-
-export const EXHIBITS: ExhibitPanel[] = [
-  {
-    id: "intro",
-    index: "01",
-    x: -4.4,
-    shortLabel: { en: "Profile", vi: "Hồ sơ" },
-    eyebrow: { en: "FULLSTACK & AI SYSTEMS", vi: "FULLSTACK & HỆ THỐNG AI" },
-    title: { en: "Tran Van Nguyen", vi: "Trần Văn Nguyên" },
-    subtitle: {
-      en: "Building real-time AI systems & resilient web architecture.",
-      vi: "Kiến trúc hệ thống AI thời gian thực & web bền vững.",
-    },
-    posterStat: "~500 req/s",
-    posterStatLabel: { en: "PEAK GENAI THROUGHPUT", vi: "LƯU LƯỢNG ĐỈNH GENAI" },
-    posterLines: {
-      en: [
-        "Python (FastAPI) · React / Next.js · PostgreSQL",
-        ">10s → <2s RAG via pgvector Daily Partition + HNSW",
-        "p95 < 2000ms Duplex Voice AI · 10,000+ Daily Convs",
-      ],
-      vi: [
-        "Python (FastAPI) · React / Next.js · PostgreSQL",
-        "RAG >10s → <2s với pgvector Phân vùng & HNSW",
-        "Voice AI p95 < 2000ms · 10.000+ Hội thoại/ngày",
-      ],
-    },
-  },
-  {
-    id: "enterprise-ai",
-    index: "02",
-    x: -2.2,
-    shortLabel: { en: "Enterprise AI", vi: "AI Doanh nghiệp" },
-    eyebrow: { en: "ZINISOFT PRODUCTION", vi: "HỆ THỐNG ZINISOFT" },
-    title: { en: "GenAI & VoiceBot", vi: "GenAI & VoiceBot" },
-    subtitle: {
-      en: "Multi-tenant Omnichannel RAG & Sub-2s Telephony AI.",
-      vi: "Chatbot đa kênh đa tenant & Tổng đài Voice AI <2s.",
-    },
-    posterStat: "p95 < 2000ms",
-    posterStatLabel: { en: "DUPLEX VOICE AI LATENCY", vi: "ĐỘ TRỄ VOICE AI SONG CÔNG" },
-    posterLines: {
-      en: [
-        "Omnichannel: 10+ Clients · 7+ Channels · LangGraph ReAct",
-        "VoiceBot: Asterisk AudioSocket PCM 8kHz · WebRTC VAD",
-        "ElevenLabs WS Pool · AMI Auto-Dialer · ReactFlow",
-      ],
-      vi: [
-        "Omnichannel: 10+ DN · 7+ Kênh · LangGraph ReAct",
-        "VoiceBot: Asterisk AudioSocket PCM 8kHz · WebRTC VAD",
-        "ElevenLabs WS Pool · AMI Auto-Dialer · ReactFlow",
-      ],
-    },
-  },
-  {
-    id: "products",
-    index: "03",
-    x: 0,
-    shortLabel: { en: "Products", vi: "Sản phẩm" },
-    eyebrow: { en: "FLAGSHIP BUILDS", vi: "SẢN PHẨM TIÊU BIỂU" },
-    title: { en: "OnlySpeak & NHCinema", vi: "OnlySpeak & NHCinema" },
-    subtitle: {
-      en: "AI Speech EdTech Platform & Multi-Platform Booking.",
-      vi: "Nền tảng luyện nói AI & Hệ sinh thái đặt vé đa nền tảng.",
-    },
-    posterStat: "onlyspeak.online",
-    posterStatLabel: { en: "LIVE PRODUCTION PRODUCT", vi: "SẢN PHẨM ĐANG VẬN HÀNH" },
-    posterLines: {
-      en: [
-        "OnlySpeak: Next.js 16 · FastAPI · 16kHz PCM · Azure Speech",
-        "Zero-disk audio · Gemini AI · Offline IndexedDB Sync",
-        "NHCinema: Web + Admin + Expo · Socket.IO Seat Lock",
-      ],
-      vi: [
-        "OnlySpeak: Next.js 16 · FastAPI · 16kHz PCM · Azure Speech",
-        "Không lưu audio · Gemini AI · Đồng bộ IndexedDB",
-        "NHCinema: Web + Admin + Expo · Khóa ghế Socket.IO",
-      ],
-    },
-  },
-  {
-    id: "experience",
-    index: "04",
-    x: 2.2,
-    shortLabel: { en: "Experience", vi: "Kinh nghiệm" },
-    eyebrow: { en: "TRACK RECORD", vi: "QUÁ TRÌNH CÔNG TÁC" },
-    title: { en: "Experience & Edu", vi: "Kinh nghiệm & Học vấn" },
-    subtitle: {
-      en: "ZiniSoft Limited (2023–Present) & HCMUTE (GPA 3.30).",
-      vi: "ZiniSoft (2023–Hiện tại) & ĐH SPKT TP.HCM (GPA 3.30).",
-    },
-    posterStat: "3.30 / 4.00",
-    posterStatLabel: { en: "HCMUTE · SOFTWARE TECH", vi: "ĐH SPKT · CÔNG NGHỆ PM" },
-    posterLines: {
-      en: [
-        "ZiniSoft Limited (ZINI) · Fullstack Developer · Jul 2023–Now",
-        "HCMC Univ. of Technology & Education (2020–2024)",
-        "English: Reading & Writing Proficiency · Vietnamese: Native",
-      ],
-      vi: [
-        "ZiniSoft Limited (ZINI) · Fullstack Developer · 07/2023–Nay",
-        "ĐH Sư phạm Kỹ thuật TP.HCM (2020–2024)",
-        "Tiếng Anh: Đọc viết tài liệu kỹ thuật · Tiếng Việt: Bản ngữ",
-      ],
-    },
-  },
-  {
-    id: "contact",
-    index: "05",
-    x: 4.4,
-    shortLabel: { en: "Stack & Contact", vi: "Kỹ năng & Liên hệ" },
-    eyebrow: { en: "CAPABILITIES & CONNECT", vi: "NĂNG LỰC & KẾT NỐI" },
-    title: { en: "Stack & Contact", vi: "Kỹ năng & Liên hệ" },
-    subtitle: {
-      en: "5 Technical Domains · Direct Email, Phone & Links.",
-      vi: "5 Nhóm công nghệ cốt lõi · Email, SĐT & Hồ sơ trực tiếp.",
-    },
-    posterStat: "HCMC · UTC+7",
-    posterStatLabel: { en: "OPEN TO COLLABORATION", vi: "SẴN SÀNG HỢP TÁC" },
-    posterLines: {
-      en: [
-        "vannguyen.tran.164@gmail.com · 039 516 2022",
-        "github.com/nguyen-gb · linkedin.com/in/nguyentran1604",
-        "AI/Speech · FastAPI · Next.js · PostgreSQL · Docker",
-      ],
-      vi: [
-        "vannguyen.tran.164@gmail.com · 039 516 2022",
-        "github.com/nguyen-gb · linkedin.com/in/nguyentran1604",
-        "AI/Speech · FastAPI · Next.js · PostgreSQL · Docker",
-      ],
-    },
-  },
-];
+export type ChapterId = typeof CHAPTERS[number]["id"];
 
 export type ProjectId =
   | "omnichannel-ai"
@@ -331,8 +193,8 @@ export const PROJECTS: ProjectItem[] = [
     period: { en: "Jul 2023 — Present", vi: "07/2023 — Hiện tại" },
     organization: "ZiniSoft Limited Company (ZINI)",
     summary: {
-      en: "Multi-tenant GenAI platform serving 10+ enterprise clients and 10,000+ daily conversations across 7+ channels (WhatsApp, Zalo, Messenger, LiveChat, LINE).",
-      vi: "Nền tảng GenAI đa tenant phục vụ 10+ doanh nghiệp với 10.000+ hội thoại/ngày trên 7+ kênh (WhatsApp, Zalo, Messenger, LiveChat, LINE).",
+      en: "I cut document retrieval time from over 10 seconds to under 2 for a chatbot platform handling more than 10,000 conversations a day across seven channels.",
+      vi: "Mình giảm thời gian truy xuất tài liệu từ hơn 10 giây xuống dưới 2 giây cho nền tảng chatbot xử lý hơn 10.000 hội thoại mỗi ngày trên ít nhất 7 kênh.",
     },
     problem: {
       en: "Unpartitioned vector growth pushed pgvector retrieval past 10 seconds, while multi-tenant workloads required strict IDOR prevention and zero-hallucination guardrails.",
@@ -395,8 +257,8 @@ export const PROJECTS: ProjectItem[] = [
     period: { en: "Jul 2023 — Present", vi: "07/2023 — Hiện tại" },
     organization: "ZiniSoft Limited Company (ZINI)",
     summary: {
-      en: "Automated conversational Voice AI orchestrating thousands of inbound/outbound calls over Asterisk PBX & SIP trunking with full-duplex sub-2s latency.",
-      vi: "Nền tảng Voice AI đàm thoại tự động điều phối hàng nghìn cuộc gọi vào/ra qua Asterisk PBX & SIP trunking với độ trễ song công dưới 2 giây.",
+      en: "I built a voice agent that stops speaking when a caller interrupts. It handles inbound and outbound calls through Asterisk and responds in under two seconds at the 95th percentile.",
+      vi: "Mình xây dựng trợ lý giọng nói biết dừng khi người gọi ngắt lời. Hệ thống xử lý cuộc gọi hai chiều qua Asterisk và phản hồi dưới 2 giây trong 95% trường hợp.",
     },
     problem: {
       en: "Legacy telephony bots suffer from >3.5s pauses, TTS WebSocket cold-starts, inability to handle natural interruptions, and stuck outbound dialer lines.",
@@ -461,8 +323,8 @@ export const PROJECTS: ProjectItem[] = [
     period: { en: "Live in Production", vi: "Đang vận hành Live" },
     organization: "Personal Flagship Product",
     summary: {
-      en: "End-to-end AI EdTech platform on Next.js 16 + React 19 and FastAPI async delivering phoneme-level pronunciation scoring, anti-cheat server evaluation, and Gemini coaching.",
-      vi: "Nền tảng EdTech AI hoàn chỉnh trên Next.js 16 + React 19 và FastAPI async, chấm phát âm theo từng âm vị, chống gian lận phía server và huấn luyện với Gemini AI.",
+      en: "OnlySpeak shows English learners which sounds to practice. I built the recording and scoring flow so learners get feedback without storing their audio on disk.",
+      vi: "OnlySpeak chỉ ra từng âm cần luyện khi học tiếng Anh. Mình xây dựng quy trình ghi âm và chấm điểm để người học nhận phản hồi mà không cần lưu bản ghi xuống đĩa.",
     },
     problem: {
       en: "Browser speaking tools often leak voice recordings on disk, trust spoofable client scores, or lose practice progress when mobile connections drop.",
@@ -526,8 +388,8 @@ export const PROJECTS: ProjectItem[] = [
     period: { en: "3-Repo Ecosystem", vi: "Hệ sinh thái 3 Repo" },
     organization: "Cross-Platform Architecture",
     summary: {
-      en: "Synchronized cinema booking ecosystem encompassing a Customer Web Portal, Operations Admin Dashboard, and React Native (Expo) mobile app.",
-      vi: "Hệ sinh thái đặt vé rạp chiếu phim đồng bộ gồm Cổng Web khách hàng, Dashboard quản trị vận hành và ứng dụng di động React Native (Expo).",
+      en: "When a customer reserves a seat, the website and mobile app update together. I used Socket.IO to prevent double bookings and built a dashboard for staff to track sales.",
+      vi: "Khi khách giữ ghế, sơ đồ chỗ ngồi trên web và điện thoại cùng cập nhật. Mình dùng Socket.IO để tránh đặt trùng và xây dựng trang quản trị để nhân viên theo dõi doanh thu.",
     },
     problem: {
       en: "Concurrent multi-device checkout risks double-booked seats, while parallel expired API calls create token-refresh race conditions.",
