@@ -4,7 +4,7 @@ export const CHAPTERS = [
   { id: "intro", scene: "bay", shortLabel: { en: "About", vi: "Giới thiệu" },
     title: { en: "Tran Van Nguyen", vi: "Trần Văn Nguyên" } },
   { id: "enterprise-ai", scene: "falls", shortLabel: { en: "AI Systems", vi: "Hệ thống AI" },
-    title: { en: "GenAI & VoiceBot", vi: "GenAI & VoiceBot" } },
+    title: { en: "Chatbot & VoiceBot", vi: "Chatbot & VoiceBot" } },
   { id: "products", scene: "autumn", shortLabel: { en: "Projects", vi: "Dự án" },
     title: { en: "OnlySpeak & NHCinema", vi: "OnlySpeak & NHCinema" } },
   { id: "experience", scene: "dusk", shortLabel: { en: "Experience", vi: "Kinh nghiệm" },
@@ -27,7 +27,7 @@ export interface ProjectMetric {
 }
 
 export interface ProjectLink {
-  label: string;
+  label: Record<Locale, string>;
   url: string;
 }
 
@@ -40,7 +40,7 @@ export interface ProjectItem {
   headlineMetric: string;
   role: Record<Locale, string>;
   period: Record<Locale, string>;
-  organization: string;
+  affiliation: Record<Locale, string>;
   summary: Record<Locale, string>;
   problem: Record<Locale, string>;
   highlights: Record<Locale, string[]>;
@@ -76,9 +76,10 @@ export const IDENTITY = {
     vi: "Trần Văn Nguyên",
   },
   title: {
-    en: "Fullstack Software Engineer (Python / React / AI Systems)",
-    vi: "Kỹ sư Phần mềm Fullstack (Python / React / AI Systems)",
+    en: "Full Stack Software Engineer",
+    vi: "Kỹ sư phần mềm Full Stack",
   },
+  specialty: "Python / React / AI Systems",
   location: {
     en: "Ho Chi Minh City, Vietnam",
     vi: "TP. Hồ Chí Minh, Việt Nam",
@@ -121,8 +122,8 @@ export const UI_COPY = {
         value: "< 2s",
         label: { en: "RAG & Voice Latency", vi: "Độ trễ RAG & Voice" },
         note: {
-          en: "pgvector HNSW (>10s → <2s) · Voice p95",
-          vi: "pgvector HNSW (>10s → <2s) · Voice p95",
+          en: "RAG (>10s → <2s) · Voice p95",
+          vi: "RAG (>10s → <2s) · Voice p95",
         },
       },
       {
@@ -191,26 +192,26 @@ export const PROJECTS: ProjectItem[] = [
     headlineMetric: "~500 req/s · <2s RAG",
     role: { en: "Fullstack Developer", vi: "Fullstack Developer" },
     period: { en: "Jul 2023 — Present", vi: "07/2023 — Hiện tại" },
-    organization: "ZiniSoft Limited Company (ZINI)",
+    affiliation: { en: "ZiniSoft", vi: "ZiniSoft" },
     summary: {
-      en: "I cut document retrieval time from over 10 seconds to under 2 for a chatbot platform handling more than 10,000 conversations a day across seven channels.",
-      vi: "Mình giảm thời gian truy xuất tài liệu từ hơn 10 giây xuống dưới 2 giây cho nền tảng chatbot xử lý hơn 10.000 hội thoại mỗi ngày trên ít nhất 7 kênh.",
+      en: "I reduced average RAG query time from over 10 seconds to under 2 on a chatbot platform handling more than 10,000 conversations a day across at least seven channels.",
+      vi: "Mình giảm thời gian xử lý trung bình mỗi truy vấn RAG từ hơn 10 giây xuống dưới 2 giây trên nền tảng chatbot xử lý hơn 10.000 hội thoại mỗi ngày qua ít nhất 7 kênh.",
     },
     problem: {
-      en: "Unpartitioned vector growth pushed pgvector retrieval past 10 seconds, while multi-tenant workloads required strict IDOR prevention and zero-hallucination guardrails.",
-      vi: "Dữ liệu vector tăng nhanh khiến truy vấn pgvector chậm hơn 10 giây, đồng thời mô hình đa tenant đòi hỏi chống rò rỉ dữ liệu (IDOR) và kiểm soát ảo giác AI.",
+      en: "The challenge was to reduce latency across the RAG pipeline while keeping each customer’s data separate and preventing the chatbot from answering without enough information.",
+      vi: "Thách thức là giảm độ trễ của toàn bộ quy trình RAG, đồng thời cách ly dữ liệu giữa các khách hàng và hạn chế việc chatbot trả lời khi thiếu thông tin.",
     },
     highlights: {
       en: [
-        "Engineered enterprise RAG with pgvector daily table partitioning and HNSW indexing, cutting average query response time from >10s to <2s (80%+ speedup) with zero manual DB maintenance.",
-        "Built LangGraph ReAct agentic workflows featuring dynamic context filtering, tool-calling validation, and an answerability gate triggering automated human-agent handoffs.",
-        "Enforced Organization & Agent-level RBAC isolation to eliminate IDOR vulnerabilities across multi-client knowledge bases and customer records.",
+        "Rebuilt the system’s codebase and optimized multiple stages of RAG query processing, reducing average latency by over 80%. At the database layer, I automated daily table partitioning and HNSW index creation with pgvector.",
+        "Built a ReAct agent in LangGraph that filters context, validates tool calls, and checks whether it has enough information to answer. If it doesn’t, it automatically transfers the conversation to a support representative.",
+        "Implemented role-based access control (RBAC) scoped to each organization and AI agent to prevent unauthorized access to other customers’ knowledge bases and records.",
         "Sustained ~500 req/s peak traffic via PgBouncer/asyncpg pooling, Celery + Azure Service Bus workers, Redis config caching, and rolling-window anti-spam rate limiting.",
       ],
       vi: [
-        "Thiết kế pipeline RAG với pgvector phân vùng bảng theo ngày và HNSW indexing, giảm độ trễ trung bình từ >10s xuống <2s (cải thiện >80%) hoàn toàn tự động.",
-        "Xây dựng workflow LangGraph ReAct với lọc ngữ cảnh động, kiểm tra tool-calling và cổng answerability gate chuyển tiếp mượt mà sang nhân viên khi cần.",
-        "Áp dụng phân quyền RBAC cấp Tổ chức & Agent nhằm ngăn chặn triệt để lỗ hổng IDOR giữa các kho tri thức khách hàng.",
+        "Mình xây dựng lại mã nguồn hệ thống và tối ưu nhiều bước xử lý truy vấn RAG, giúp giảm hơn 80% độ trễ trung bình. Riêng ở tầng cơ sở dữ liệu, mình tự động hóa việc phân vùng bảng theo ngày và tạo chỉ mục HNSW với pgvector.",
+        "Xây dựng AI Agent theo kiến trúc ReAct với LangGraph. Agent lọc ngữ cảnh, kiểm tra các lệnh gọi công cụ và tự động chuyển cuộc hội thoại cho nhân viên hỗ trợ nếu chưa đủ thông tin để trả lời.",
+        "Triển khai phân quyền theo vai trò (RBAC) trong phạm vi từng tổ chức và từng AI Agent để ngăn truy cập trái phép vào kho tri thức và hồ sơ của khách hàng khác.",
         "Đáp ứng lưu lượng đỉnh ~500 req/s nhờ PgBouncer/asyncpg pooling, Celery + Azure Service Bus, Redis caching và rolling-window anti-spam rate limiting.",
       ],
     },
@@ -228,7 +229,7 @@ export const PROJECTS: ProjectItem[] = [
     },
     metrics: [
       { label: { en: "Peak Throughput", vi: "Lưu lượng đỉnh" }, value: "~500 req/s" },
-      { label: { en: "Query Speedup", vi: "Tối ưu truy vấn" }, value: ">10s → <2s" },
+      { label: { en: "Average RAG query time", vi: "Thời gian truy vấn RAG trung bình" }, value: ">10s → <2s" },
       { label: { en: "Daily Volume", vi: "Hội thoại/ngày" }, value: "10,000+" },
       { label: { en: "Enterprise Clients", vi: "Khách hàng DN" }, value: "10+ / 7+ Channels" },
     ],
@@ -255,7 +256,7 @@ export const PROJECTS: ProjectItem[] = [
     headlineMetric: "p95 < 2000ms · PCM 8kHz",
     role: { en: "Fullstack Developer", vi: "Fullstack Developer" },
     period: { en: "Jul 2023 — Present", vi: "07/2023 — Hiện tại" },
-    organization: "ZiniSoft Limited Company (ZINI)",
+    affiliation: { en: "ZiniSoft", vi: "ZiniSoft" },
     summary: {
       en: "I built a voice agent that stops speaking when a caller interrupts. It handles inbound and outbound calls through Asterisk and responds in under two seconds at the 95th percentile.",
       vi: "Mình xây dựng trợ lý giọng nói biết dừng khi người gọi ngắt lời. Hệ thống xử lý cuộc gọi hai chiều qua Asterisk và phản hồi dưới 2 giây trong 95% trường hợp.",
@@ -269,13 +270,13 @@ export const PROJECTS: ProjectItem[] = [
         "Built a real-time duplex audio streaming engine interfacing with Asterisk via AudioSocket (TCP binary PCM 8kHz), achieving p95 < 2000ms end-to-end latency.",
         "Engineered Speech-to-Speech pipeline combining WebRTC VAD barge-in detection, multi-engine STT (Google Cloud / Whisper), and ElevenLabs WebSocket pooling to remove cold-starts.",
         "Implemented an asynchronous auto-dialer state machine handling Asterisk AMI events (Busy, No-Answer, Congestion) with instant seat release and retry policies.",
-        "Developed a drag-and-drop Visual Flow Builder with ReactFlow for dynamic conversation trees, intent branching, and Elasticsearch/pgvector RAG retrieval.",
+        "Integrated Elasticsearch and pgvector into the VoiceBot’s RAG pipeline to retrieve information during calls.",
       ],
       vi: [
         "Xây dựng engine truyền âm thanh song công qua Asterisk AudioSocket (TCP binary PCM 8kHz), đạt độ trễ đầu cuối p95 < 2000ms.",
         "Kết hợp WebRTC VAD bắt ngắt lời tức thì, STT đa engine (Google Cloud / Whisper) và ElevenLabs WebSocket connection pooling loại bỏ cold-start.",
         "Triển khai máy trạng thái auto-dialer bất đồng bộ xử lý sự kiện Asterisk AMI (Busy, No-Answer, Congestion) tự động giải phóng line và gọi lại.",
-        "Phát triển Visual Flow Builder kéo-thả bằng ReactFlow cho phép cấu hình cây hội thoại động và truy xuất RAG (Elasticsearch/pgvector).",
+        "Tích hợp Elasticsearch và pgvector vào hệ thống RAG để VoiceBot truy xuất thông tin trong cuộc gọi.",
       ],
     },
     constraints: {
@@ -294,7 +295,7 @@ export const PROJECTS: ProjectItem[] = [
       { label: { en: "E2E Latency", vi: "Độ trễ đầu cuối" }, value: "p95 < 2000ms" },
       { label: { en: "Audio Protocol", vi: "Giao thức Audio" }, value: "AudioSocket PCM 8kHz" },
       { label: { en: "TTS Cold-Start", vi: "Khởi tạo TTS" }, value: "Pooled WebSocket" },
-      { label: { en: "Flow Authoring", vi: "Thiết kế luồng" }, value: "ReactFlow Builder" },
+      { label: { en: "RAG retrieval", vi: "Truy xuất dữ liệu" }, value: "Elasticsearch · pgvector" },
     ],
     stack: [
       "Python",
@@ -305,7 +306,7 @@ export const PROJECTS: ProjectItem[] = [
       "OpenAI",
       "ElevenLabs",
       "Whisper",
-      "ReactFlow",
+      "pgvector",
       "Redis",
       "MongoDB",
       "Elasticsearch",
@@ -319,27 +320,27 @@ export const PROJECTS: ProjectItem[] = [
     categoryLabel: { en: "AI EdTech Product", vi: "Sản phẩm AI EdTech" },
     title: "OnlySpeak — English Pronunciation AI",
     headlineMetric: "onlyspeak.online",
-    role: { en: "Full-stack Developer (Creator)", vi: "Full-stack Developer (Tác giả)" },
+    role: { en: "Full-stack Developer", vi: "Full-stack Developer" },
     period: { en: "Live in Production", vi: "Đang vận hành Live" },
-    organization: "Personal Flagship Product",
+    affiliation: { en: "Personal project", vi: "Dự án cá nhân" },
     summary: {
-      en: "OnlySpeak shows English learners which sounds to practice. I built the recording and scoring flow so learners get feedback without storing their audio on disk.",
-      vi: "OnlySpeak chỉ ra từng âm cần luyện khi học tiếng Anh. Mình xây dựng quy trình ghi âm và chấm điểm để người học nhận phản hồi mà không cần lưu bản ghi xuống đĩa.",
+      en: "OnlySpeak helps English learners practice pronunciation. After reading a sentence aloud, they can see which sounds to practice and get feedback tailored to that sentence.",
+      vi: "OnlySpeak giúp người học luyện phát âm tiếng Anh. Sau khi đọc một câu mẫu, người học biết mình cần luyện thêm những âm nào và nhận góp ý cụ thể cho câu vừa đọc.",
     },
     problem: {
-      en: "Browser speaking tools often leak voice recordings on disk, trust spoofable client scores, or lose practice progress when mobile connections drop.",
-      vi: "Ứng dụng luyện nói trên web thường lưu file ghi âm gây rủi ro riêng tư, dễ bị giả mạo điểm từ client hoặc mất tiến trình khi rớt mạng.",
+      en: "The challenge was to give learners useful feedback on individual sounds without saving recordings to disk, while preserving their progress if the connection drops.",
+      vi: "Thách thức là đưa ra phản hồi chi tiết về từng âm vị mà không lưu bản ghi xuống ổ đĩa, đồng thời giữ lại tiến trình luyện tập khi người học mất kết nối.",
     },
     highlights: {
       en: [
-        "Captured browser microphone to 16 kHz mono PCM WAV via Web Audio API and streamed to Azure Speech SDK for phoneme-level evaluation with zero-disk audio retention.",
-        "Built server-side anti-cheat scoring engine (transcript_scoring) validating ASR alignment against server-owned scripts, paired with Gemini AI contextual coaching.",
+        "Captured 16 kHz mono PCM WAV audio with the Web Audio API and streamed it to Azure Speech SDK for phoneme-level feedback without saving recordings to disk.",
+        "Compared speech recognition transcripts with the practice sentence on the server and used Gemini AI to suggest what learners could improve on their next attempt.",
         "Hardened auth & offline resilience: Google OAuth 2.0 with revocable HTTP-Only Cookie JWTs, custom token-bucket rate limiting, and an offline IndexedDB sync queue.",
         "Containerized with Docker Compose, automated PostgreSQL migrations via Alembic, and optimized for high Lighthouse scores.",
       ],
       vi: [
-        "Thu âm trình duyệt sang 16 kHz mono PCM WAV qua Web Audio API, kết nối Azure Speech SDK chấm điểm từng âm vị với chính sách không lưu audio xuống đĩa.",
-        "Xây dựng engine chống gian lận phía server (transcript_scoring) đối chiếu ASR với kịch bản gốc của server, kết hợp Gemini AI góp ý theo ngữ cảnh.",
+        "Thu âm trên trình duyệt bằng Web Audio API ở định dạng PCM WAV 16 kHz đơn kênh và dùng Azure Speech SDK để phân tích từng âm vị mà không lưu bản ghi xuống ổ đĩa.",
+        "Đối chiếu kết quả nhận dạng giọng nói với câu mẫu trên máy chủ và dùng Gemini AI để gợi ý cách cải thiện phát âm cho lần đọc tiếp theo.",
         "Gia cố bảo mật & offline: Google OAuth 2.0 với JWT thu hồi qua HTTP-Only Cookie, token-bucket rate limiting và hàng đợi IndexedDB tự đồng bộ khi có mạng.",
         "Đóng gói Docker Compose, migration tự động với Alembic và tối ưu điểm Lighthouse cao.",
       ],
@@ -347,12 +348,12 @@ export const PROJECTS: ProjectItem[] = [
     constraints: {
       en: [
         "Zero-disk audio retention for user voice privacy",
-        "Server-authoritative transcript_scoring against client spoofing",
+        "Sentence-specific feedback based on the learner’s speech transcript",
         "Offline-first IndexedDB practice queue with auto-sync",
       ],
       vi: [
         "Không lưu file âm thanh xuống ổ đĩa để bảo vệ quyền riêng tư",
-        "Server nắm quyền xác thực transcript_scoring chống gian lận điểm",
+        "Góp ý theo từng câu dựa trên kết quả nhận dạng giọng nói",
         "Lưu tạm qua IndexedDB và tự động đồng bộ khi có mạng trở lại",
       ],
     },
@@ -375,7 +376,7 @@ export const PROJECTS: ProjectItem[] = [
       "Gemini AI",
       "Docker",
     ],
-    links: [{ label: "Live Website", url: "https://onlyspeak.online/" }],
+    links: [{ label: { en: "Visit website", vi: "Truy cập website" }, url: IDENTITY.onlyspeak }],
   },
   {
     id: "nhcinema",
@@ -386,7 +387,7 @@ export const PROJECTS: ProjectItem[] = [
     headlineMetric: "Web · Admin · Mobile",
     role: { en: "Frontend & Mobile Developer", vi: "Frontend & Mobile Developer" },
     period: { en: "3-Repo Ecosystem", vi: "Hệ sinh thái 3 Repo" },
-    organization: "Cross-Platform Architecture",
+    affiliation: { en: "University project", vi: "Đồ án đại học" },
     summary: {
       en: "When a customer reserves a seat, the website and mobile app update together. I used Socket.IO to prevent double bookings and built a dashboard for staff to track sales.",
       vi: "Khi khách giữ ghế, sơ đồ chỗ ngồi trên web và điện thoại cùng cập nhật. Mình dùng Socket.IO để tránh đặt trùng và xây dựng trang quản trị để nhân viên theo dõi doanh thu.",
@@ -441,9 +442,9 @@ export const PROJECTS: ProjectItem[] = [
       "MSW",
     ],
     links: [
-      { label: "User Web", url: "https://github.com/nguyen-gb/NHCinema" },
-      { label: "Admin Portal", url: "https://github.com/nguyen-gb/Admin-NHCinema" },
-      { label: "Mobile App", url: "https://github.com/nguyen-gb/cinema" },
+      { label: { en: "Web", vi: "Web" }, url: "https://github.com/nguyen-gb/NHCinema" },
+      { label: { en: "Admin", vi: "Quản trị" }, url: "https://github.com/nguyen-gb/Admin-NHCinema" },
+      { label: { en: "Mobile", vi: "Di động" }, url: "https://github.com/nguyen-gb/cinema" },
     ],
   },
 ];
@@ -452,12 +453,12 @@ export const EXPERIENCES: ExperienceItem[] = [
   {
     id: "zinisoft",
     company: "ZiniSoft Limited Company (ZINI)",
-    role: { en: "Fullstack Developer", vi: "Fullstack Developer" },
+    role: { en: "Full Stack Developer", vi: "Full Stack Developer" },
     period: { en: "July 2023 — Present", vi: "Tháng 7/2023 — Hiện tại" },
     location: { en: "Ho Chi Minh City", vi: "TP. Hồ Chí Minh" },
     summary: {
-      en: "Architecting and scaling production multi-tenant GenAI chatbot infrastructure and sub-2s real-time Voice AI telephony pipelines.",
-      vi: "Kiến trúc và vận hành hạ tầng GenAI chatbot đa tenant lưu lượng cao cùng hệ thống Voice AI tổng đài độ trễ dưới 2 giây.",
+      en: "At ZiniSoft, I work on two products for customer support teams. Chatbot handles messages across channels, and VoiceBot handles calls. I work on data access controls and performance during peak hours.",
+      vi: "Mình tham gia phát triển hai sản phẩm chăm sóc khách hàng tại ZiniSoft gồm Chatbot đa kênh và VoiceBot tổng đài. Mình phụ trách phân quyền truy cập dữ liệu và tối ưu hiệu năng vào giờ cao điểm.",
     },
     tracks: [
       {
@@ -465,30 +466,34 @@ export const EXPERIENCES: ExperienceItem[] = [
         stack: ["Python (FastAPI)", "LangGraph", "pgvector", "Redis", "Celery", "Azure Service Bus"],
         bullets: {
           en: [
-            "Scaled multi-tenant GenAI platform serving 10+ enterprise clients and 10,000+ daily conversations across 7+ messaging channels at ~500 req/s peak.",
-            "Cut pgvector RAG query latency from >10s to <2s (80%+ improvement) via daily table partitioning and HNSW indexing.",
-            "Implemented LangGraph ReAct workflows with answerability gates and Org/Agent-level RBAC preventing IDOR vulnerabilities.",
+            "Scaled a platform serving 10+ enterprise clients and 10,000+ daily conversations across 7+ channels, with peak traffic of about 500 requests per second.",
+            "Rebuilt the codebase and optimized multiple stages of RAG query processing, cutting average query time by over 80% from more than 10 seconds to under 2 seconds.",
+            "Built a ReAct agent with LangGraph that transfers conversations to support staff when it lacks enough information to answer.",
+            "Implemented role-based access control (RBAC) at the organization and agent levels to isolate customer data across tenants.",
           ],
           vi: [
-            "Vận hành nền tảng GenAI đa tenant cho 10+ doanh nghiệp, 10.000+ hội thoại/ngày trên 7+ kênh đạt lưu lượng đỉnh ~500 req/s.",
-            "Giảm độ trễ truy vấn RAG pgvector từ >10s xuống <2s (>80%) nhờ phân vùng bảng hàng ngày và HNSW index.",
-            "Xây dựng LangGraph ReAct với answerability gate và phân quyền RBAC cấp Tổ chức/Agent chống lỗ hổng IDOR.",
+            "Vận hành nền tảng cho hơn 10 doanh nghiệp, xử lý hơn 10.000 hội thoại mỗi ngày qua ít nhất 7 kênh, với lưu lượng đỉnh khoảng 500 yêu cầu mỗi giây.",
+            "Giảm hơn 80% thời gian truy vấn RAG trung bình, từ hơn 10 giây xuống dưới 2 giây, bằng cách xây dựng lại mã nguồn hệ thống và tối ưu nhiều bước xử lý.",
+            "Xây dựng AI Agent theo kiến trúc ReAct với LangGraph để tự động chuyển hội thoại cho nhân viên hỗ trợ khi thiếu thông tin trả lời.",
+            "Triển khai phân quyền theo vai trò (RBAC) ở cấp tổ chức và AI Agent để tách biệt dữ liệu giữa các khách hàng dùng chung nền tảng.",
           ],
         },
       },
       {
         name: "Enterprise AI VoiceBot & Automated Call Center",
-        stack: ["FastAPI", "Asterisk PBX", "AudioSocket", "WebRTC VAD", "OpenAI", "ElevenLabs", "ReactFlow"],
+        stack: ["FastAPI", "Asterisk PBX", "AudioSocket", "WebRTC VAD", "OpenAI", "ElevenLabs", "Elasticsearch", "pgvector"],
         bullets: {
           en: [
-            "Engineered real-time duplex TCP binary PCM 8kHz streaming via Asterisk AudioSocket achieving p95 < 2000ms latency.",
-            "Combined WebRTC VAD barge-in detection, multi-engine STT, ElevenLabs WebSocket pooling, and async Asterisk AMI auto-dialer state machine.",
-            "Developed drag-and-drop Visual Flow Builder in ReactFlow with Elasticsearch/pgvector RAG retrieval.",
+            "Built two-way audio streaming over Asterisk AudioSocket using 8 kHz PCM. End-to-end response latency stayed under 2 seconds at the 95th percentile (p95).",
+            "Used WebRTC VAD to stop playback when callers interrupted and reused ElevenLabs WebSocket connections to reduce speech synthesis startup time.",
+            "Handled busy and unanswered calls through Asterisk AMI, releasing phone lines and scheduling retries automatically.",
+            "Integrated Elasticsearch and pgvector so VoiceBot could retrieve information during calls.",
           ],
           vi: [
-            "Xây dựng streaming âm thanh song công TCP PCM 8kHz qua Asterisk AudioSocket đạt độ trễ p95 < 2000ms.",
-            "Kết hợp WebRTC VAD bắt ngắt lời, STT đa engine, ElevenLabs WebSocket pool và máy trạng thái auto-dialer Asterisk AMI.",
-            "Phát triển Visual Flow Builder kéo-thả bằng ReactFlow kết nối RAG đa nguồn (Elasticsearch/pgvector).",
+            "Xây dựng luồng âm thanh hai chiều qua Asterisk AudioSocket với định dạng PCM 8 kHz, đạt độ trễ phản hồi đầu cuối dưới 2 giây ở phân vị thứ 95 (p95).",
+            "Dùng WebRTC VAD để dừng phát khi người gọi ngắt lời và tái sử dụng kết nối WebSocket của ElevenLabs để giảm thời gian khởi tạo giọng nói.",
+            "Xử lý sự kiện từ Asterisk AMI để tự động giải phóng đường dây và lên lịch gọi lại khi máy bận hoặc không có người nghe.",
+            "Tích hợp Elasticsearch và pgvector để VoiceBot tra cứu thông tin trong cuộc gọi.",
           ],
         },
       },
@@ -508,8 +513,8 @@ export const EDUCATION = {
   },
   gpa: "3.30 / 4.00",
   languages: {
-    en: "English: Reading & writing proficiency (technical documentation, international collaboration) · Vietnamese: Native",
-    vi: "Tiếng Anh: Đọc hiểu & viết tài liệu kỹ thuật, giao tiếp quốc tế · Tiếng Việt: Bản ngữ",
+    en: "English: Reading comprehension of technical documentation · Vietnamese: Native",
+    vi: "Tiếng Anh: Đọc hiểu tài liệu kỹ thuật · Tiếng Việt: Bản ngữ",
   },
 };
 
@@ -536,7 +541,6 @@ export const SKILL_GROUPS: SkillGroup[] = [
     skills: [
       "Python",
       "FastAPI",
-      "NestJS",
       "AsyncIO",
       "WebSocket",
       "Socket.IO",

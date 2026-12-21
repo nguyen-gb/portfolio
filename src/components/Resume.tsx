@@ -1,249 +1,200 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Mail, MapPin, Moon, Phone, Printer, Sun } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
+import { ArrowUpRight, Download, Mail, MapPin, Moon, Phone, Printer, Sun } from "lucide-react";
 import { EDUCATION, EXPERIENCES, IDENTITY, PROJECTS, SKILL_GROUPS } from "@/data/portfolio";
+import { printProjectStacks, projectBullets, resumeFilename, summary } from "@/data/resume";
 import { useApp } from "@/components/Providers";
-import { FlagUKIcon, FlagVNIcon } from "@/components/FlagIcons";
+import { CloudMark, WindArrow } from "./river/Ornaments";
 import { useFadedValue } from "./river/motion";
+import { ResumeLandscape } from "./ResumeLandscape";
+import { LanguageToggle } from "./LanguageToggle";
+import "./resume.css";
 
-export function Resume({ onReturn }: { onReturn?:()=>void }) {
-  const { theme, setTheme, locale:target, setLocale } = useApp();
-  const {shown:locale,changing}=useFadedValue(target);
+const projects = PROJECTS.flatMap(p =>
+  p.id === "onlyspeak" || p.id === "nhcinema"
+    ? [{ ...p, bullets: projectBullets[p.id], printStack: printProjectStacks[p.id] }]
+    : []
+);
 
-  const standaloneProjects = PROJECTS.filter(
-    (p) => p.id === "onlyspeak" || p.id === "nhcinema"
+function ResumeLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a className="cv-link" href={href} target="_blank" rel="noopener noreferrer">
+      <span className="cv-link-label">{label}</span>{" "}
+      <span className="cv-url">{href}</span>
+      <ArrowUpRight size={15} />
+    </a>
   );
+}
+
+function ResumeTools({ onReturn }: { onReturn?: () => void }) {
+  const { theme, toggleTheme, locale } = useApp();
+  const en = locale === "en";
+  const dark = theme === "dark";
+  const back = en ? "Back to Portfolio" : "Quay lại Portfolio";
+  const print = en ? "Print resume" : "In CV";
+  const filename = resumeFilename(locale);
+  const toolbar = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const bar = toolbar.current!;
+    const layer = bar.closest(".resume-layer");
+    const scroller = layer ?? window;
+    function syncBackground() {
+      bar.toggleAttribute("data-scrolled", (layer?.scrollTop ?? window.scrollY) > 0);
+    }
+    syncBackground();
+    scroller.addEventListener("scroll", syncBackground, { passive: true });
+    return () => scroller.removeEventListener("scroll", syncBackground);
+  }, []);
 
   return (
-    <div className="resume min-h-screen bg-[var(--bg)] px-4 py-10 text-[var(--ink)] sm:px-6 lg:px-8"
-      data-changing={changing}>
-      {/* Top Action Bar (hidden when printing) */}
-      <div className="no-print mx-auto mb-6 flex max-w-4xl flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/"
-          onNavigate={onReturn ? e=>{e.preventDefault();onReturn();} : undefined}
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--line-strong)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>{locale === "en" ? "Back to Portfolio" : "Quay lại Portfolio"}</span>
-        </Link>
+    <nav ref={toolbar} className="no-print cv-tools" aria-label={en ? "Resume controls" : "Tùy chọn CV"}>
+      <Link href="/" aria-label={back} onNavigate={onReturn ? e => { e.preventDefault(); onReturn(); } : undefined}>
+        <WindArrow back />
+        <span className="cv-wide">{back}</span>
+        <span className="cv-compact">Portfolio</span>
+      </Link>
+      <button type="button" onClick={toggleTheme} aria-label={dark ? "Light mode" : "Dark mode"}
+        title={dark ? (en ? "Light mode" : "Giao diện sáng") : (en ? "Dark mode" : "Giao diện tối")}>
+        {dark ? <Sun size={18} /> : <Moon size={18} />}
+      </button>
+      <LanguageToggle />
+      <button type="button" onClick={() => window.print()} aria-label={print} title={print}>
+        <Printer size={16} />
+      </button>
+      <a className="cv-download" href={"/cv/" + filename} download={filename}
+        aria-label={en ? "Download PDF" : "Tải PDF"}>
+        <Download size={16} />
+        <span className="cv-wide">{en ? "Download PDF" : "Tải PDF"}</span>
+        <span className="cv-compact">PDF</span>
+      </a>
+    </nav>
+  );
+}
 
-        <div className="flex items-center gap-2">
-          <div className="inline-flex items-center gap-0.5 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)] p-1">
-            <button
-              type="button"
-              onClick={() => setTheme("light")}
-              aria-label="Light mode"
-              className={`flex h-7 w-7 items-center justify-center rounded-full ${
-                theme === "light" ? "bg-amber-500/20 text-amber-600" : "text-[var(--ink-muted)]"
-              }`}
-            >
-              <Sun className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme("dark")}
-              aria-label="Dark mode"
-              className={`flex h-7 w-7 items-center justify-center rounded-full ${
-                theme === "dark" ? "bg-sky-400/20 text-sky-300" : "text-[var(--ink-muted)]"
-              }`}
-            >
-              <Moon className="h-3.5 w-3.5" />
-            </button>
-          </div>
+function Heading({ children, printTitle }: { children: string; printTitle?: string }) {
+  return (
+    <h2>
+      <CloudMark />
+      {printTitle ? <><span className="no-print">{children}</span><span className="cv-print-only">{printTitle}</span></> : children}
+    </h2>
+  );
+}
 
-          <div className="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)] p-1">
-            <button
-              type="button"
-              onClick={() => setLocale("en")}
-              aria-label="English"
-              className={`flex h-7 w-7 items-center justify-center rounded-full ${
-                target === "en" ? "ring-2 ring-[var(--accent)]" : "opacity-55"
-              }`}
-            >
-              <FlagUKIcon className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocale("vi")}
-              aria-label="Tiếng Việt"
-              className={`flex h-7 w-7 items-center justify-center rounded-full ${
-                target === "vi" ? "ring-2 ring-[var(--accent)]" : "opacity-55"
-              }`}
-            >
-              <FlagVNIcon className="h-4 w-4" />
-            </button>
-          </div>
+function Details({ stack, printStack, bullets }: { stack: string[]; printStack?: string[]; bullets: string[] }) {
+  return (
+    <>
+      <p className="cv-stack">
+        {printStack ? (
+          <>
+            <span className="no-print">{stack.join(", ")}</span>
+            <span className="cv-print-only">{printStack.join(", ")}</span>
+          </>
+        ) : stack.join(", ")}
+      </p>
+      <ul>{bullets.map(text => <li key={text}>{text}</li>)}</ul>
+    </>
+  );
+}
 
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--bg)] transition-opacity hover:opacity-85"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            <span>{locale === "en" ? "Print / Save PDF" : "In / Lưu PDF"}</span>
-          </button>
-        </div>
-      </div>
+export function Resume({ onReturn }: { onReturn?: () => void }) {
+  const { locale: target } = useApp();
+  const { shown: locale, changing } = useFadedValue(target);
+  const en = locale === "en";
 
-      {/* Print-Friendly Paper Sheet */}
-      <article className="print-container mx-auto max-w-4xl border border-[var(--line)] bg-[var(--bg-elevated)] p-8 sm:p-14">
-        <header className="border-b border-[var(--line)] pb-6">
-          <h1 className="font-serif text-4xl font-normal tracking-tight text-[var(--ink)]">
-            {IDENTITY.name[locale]}
-          </h1>
-          <p className="mt-1.5 text-sm font-medium text-[var(--accent)]">
-            {IDENTITY.title[locale]}
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-[var(--ink-secondary)]">
-            <span className="inline-flex items-center gap-1.5">
-              <Phone className="h-3.5 w-3.5" />
-              {IDENTITY.phone}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Mail className="h-3.5 w-3.5" />
-              {IDENTITY.email}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5" />
-              {IDENTITY.location[locale]}
-            </span>
-            <a
-              href={IDENTITY.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 underline-offset-2 hover:underline"
-            >
-              github.com/nguyen-gb <ExternalLink className="h-3 w-3" />
-            </a>
-            <a
-              href={IDENTITY.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 underline-offset-2 hover:underline"
-            >
-              linkedin.com/in/nguyentran1604 <ExternalLink className="h-3 w-3" />
-            </a>
-          </div>
+  return (
+    <div className="resume" data-changing={changing}>
+      <ResumeTools onReturn={onReturn} />
+      <article className="print-container" lang={locale}>
+        <header className="cv-head">
+          <ResumeLandscape />
+          <h1>{IDENTITY.name[locale]}</h1>
+          <p className="cv-role">{IDENTITY.title[locale]}</p>
+          <p className="cv-specialty">{IDENTITY.specialty}</p>
+          <address className="cv-contact">
+            <a href={"tel:" + IDENTITY.phone.replaceAll(" ", "")}><Phone />{IDENTITY.phone}</a>
+            <span className="cv-divider"> | </span>
+            <a href={"mailto:" + IDENTITY.email}><Mail />{IDENTITY.email}</a>
+            <span className="cv-divider"> | </span>
+            <span><MapPin />{IDENTITY.location[locale]}</span>
+            <div>
+              <ResumeLink href={IDENTITY.github} label="GitHub" />
+              <ResumeLink href={IDENTITY.linkedin} label="LinkedIn" />
+            </div>
+          </address>
         </header>
 
-        {/* Summary */}
-        <section className="mt-7">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-            {locale === "en" ? "Summary" : "Tóm tắt năng lực"}
-          </h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-            {locale === "en"
-              ? "Results-driven Fullstack Software Engineer with strong expertise in building scalable web architectures and real-time AI systems using Python (FastAPI), React, Next.js, and PostgreSQL. Proven track record in engineering high-throughput GenAI platforms (~500 req/s), sub-2s latency Voice AI telephony pipelines, and enterprise RAG systems."
-              : "Kỹ sư Fullstack có thế mạnh xây dựng kiến trúc web chịu tải cao và hệ thống AI thời gian thực với Python (FastAPI), React, Next.js và PostgreSQL. Có kinh nghiệm thực chiến vận hành nền tảng GenAI ~500 req/s, tổng đài Voice AI độ trễ <2 giây và hệ thống RAG doanh nghiệp."}
-          </p>
+        <section className="cv-summary">
+          <Heading printTitle={en ? "Professional Summary" : "Tóm tắt chuyên môn"}>{en ? "Profile" : "Tổng quan"}</Heading>
+          <p>{summary[locale]}</p>
         </section>
 
-        {/* Experience */}
-        <section className="mt-8">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-            {locale === "en" ? "Work Experience" : "Kinh nghiệm làm việc"}
-          </h2>
-          {EXPERIENCES.map((exp) => (
-            <div key={exp.id} className="mt-3 space-y-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <h3 className="font-sans text-base font-semibold text-[var(--ink)]">
-                    {exp.company}
-                  </h3>
-                  <p className="text-sm text-[var(--ink-secondary)]">{exp.role[locale]}</p>
+        <section className="cv-work">
+          <Heading printTitle={en ? "Work Experience" : "Kinh nghiệm làm việc"}>{en ? "Experience" : "Kinh nghiệm"}</Heading>
+          <div>
+            {EXPERIENCES.map(exp => (
+              <div key={exp.id}>
+                <div className="cv-line">
+                  <h3>{exp.company}</h3>
+                  <span><span className="cv-divider"> | </span>{exp.period[locale]}</span>
                 </div>
-                <span className="font-mono text-xs text-[var(--ink-muted)]">
-                  {exp.period[locale]}
-                </span>
-              </div>
-
-              {exp.tracks.map((track) => (
-                <div key={track.name} className="space-y-1.5">
-                  <div className="text-sm font-semibold text-[var(--ink)]">
-                    {track.name}{" "}
-                    <span className="font-mono text-xs font-normal text-[var(--ink-muted)]">
-                      | {track.stack.join(", ")}
-                    </span>
+                <p className="cv-position">{exp.role[locale]}</p>
+                {exp.tracks.map(track => (
+                  <div className="cv-track" key={track.name}>
+                    <h4>{track.name}</h4>
+                    <Details stack={track.stack} bullets={track.bullets[locale]} />
                   </div>
-                  <ul className="space-y-1 pl-4 text-sm text-[var(--ink-secondary)]">
-                    {track.bullets[locale].map((b) => (
-                      <li key={b} className="list-disc">
-                        {b}
-                      </li>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="cv-education">
+          <Heading>{en ? "Education" : "Học vấn"}</Heading>
+          <div>
+            <div className="cv-line">
+              <h3>{EDUCATION.school[locale]}</h3>
+              <span><span className="cv-divider"> | </span>{EDUCATION.period}</span>
+            </div>
+            <p>{EDUCATION.major[locale]} · GPA: {EDUCATION.gpa}</p>
+            <h2 className="cv-languages-title">{en ? "Languages" : "Ngôn ngữ"}</h2>
+            <p>{EDUCATION.languages[locale]}</p>
+          </div>
+        </section>
+
+        <section className="cv-projects">
+          <Heading printTitle={en ? "Selected Projects" : "Dự án tiêu biểu"}>{en ? "Projects" : "Dự án"}</Heading>
+          <div>
+            {projects.map(p => (
+              <div className="cv-track" key={p.id}>
+                <h3>{p.title}</h3>
+                <div className="cv-line">
+                  <p className="cv-position">{p.role[locale]}<span className="cv-divider"> | {p.affiliation[locale]}</span></p>
+                  <div className="cv-project-links">
+                    {p.links.map(link => (
+                      <ResumeLink key={link.url} href={link.url} label={p.id === "onlyspeak" ? "Website" : link.label[locale]} />
                     ))}
-                  </ul>
+                  </div>
                 </div>
-              ))}
-            </div>
-          ))}
-        </section>
-
-        {/* Projects */}
-        <section className="mt-8">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-            {locale === "en" ? "Selected Projects" : "Dự án tiêu biểu"}
-          </h2>
-          <div className="mt-3 space-y-5">
-            {standaloneProjects.map((p) => (
-              <div key={p.id}>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-sans text-sm font-semibold text-[var(--ink)]">{p.title}</h3>
-                  <span className="font-mono text-xs text-[var(--ink-muted)]">
-                    {p.role[locale]}
-                  </span>
-                </div>
-                <p className="mt-0.5 font-mono text-[11px] text-[var(--ink-muted)]">
-                  {p.stack.join(" · ")}
-                </p>
-                <ul className="mt-2 space-y-1 pl-4 text-sm text-[var(--ink-secondary)]">
-                  {p.highlights[locale].map((h) => (
-                    <li key={h} className="list-disc">
-                      {h}
-                    </li>
-                  ))}
-                </ul>
+                <Details stack={p.stack} printStack={p.printStack} bullets={p.bullets[locale]} />
               </div>
             ))}
           </div>
         </section>
 
-        {/* Technical Skills */}
-        <section className="mt-8">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-            {locale === "en" ? "Technical Skills" : "Kỹ năng kỹ thuật"}
-          </h2>
-          <div className="mt-3 grid gap-2.5 text-sm">
-            {SKILL_GROUPS.map((g) => (
-              <div key={g.id} className="grid gap-1 sm:grid-cols-12">
-                <div className="font-semibold text-[var(--ink)] sm:col-span-4">
-                  {g.title[locale]}
-                </div>
-                <div className="text-[var(--ink-secondary)] sm:col-span-8">
-                  {g.skills.join(", ")}
-                </div>
+        <section className="cv-skills">
+          <Heading printTitle={en ? "Technical Skills" : "Kỹ năng chuyên môn"}>{en ? "Skills" : "Kỹ năng"}</Heading>
+          <dl>
+            {SKILL_GROUPS.map(group => (
+              <div key={group.id}>
+                <dt>{group.title[locale]}<span className="cv-divider">: </span></dt>
+                <dd>{group.skills.join(", ")}</dd>
               </div>
             ))}
-          </div>
-        </section>
-
-        {/* Education & Languages */}
-        <section className="mt-8 border-t border-[var(--line)] pt-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h2 className="font-sans text-sm font-semibold text-[var(--ink)]">
-                {EDUCATION.school[locale]}
-              </h2>
-              <p className="text-sm text-[var(--ink-secondary)]">
-                {EDUCATION.major[locale]} · GPA: {EDUCATION.gpa}
-              </p>
-            </div>
-            <span className="font-mono text-xs text-[var(--ink-muted)]">{EDUCATION.period}</span>
-          </div>
-          <p className="mt-2 text-xs text-[var(--ink-muted)]">{EDUCATION.languages[locale]}</p>
+          </dl>
         </section>
       </article>
     </div>

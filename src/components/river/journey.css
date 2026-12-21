@@ -146,8 +146,8 @@ html:has(.reader[open]) { overflow:hidden; }
   transition:transform .7s ease;
 }
 .sky-tools > :is(:hover,:focus-visible) { transform:translateY(-3px); }
-.language:is(:hover,:focus-visible) ~ .cloud-line { transform:translateX(-5px); }
-.cv:is(:hover,:focus-visible) ~ .cloud-line { transform:translateX(5px); }
+.cv:is(:hover,:focus-visible) ~ .cloud-line { transform:translateX(-5px); }
+.language:is(:hover,:focus-visible) ~ .cloud-line { transform:translateX(5px); }
 .lighting:is(:hover,:focus-visible) ~ .cloud-line { transform:translateY(2px); }
 .sound,.ripple-cue {
   color:#fff9e9; width:52px; height:56px;
@@ -246,8 +246,6 @@ html:has(.reader[open]) { overflow:hidden; }
   .journey[data-cv=closing] .chapter-copy {
     transition:opacity .32s .18s ease,transform .32s var(--glide),color .28s ease;
   }
-  .lighting svg,.language span { animation:change-icon .38s var(--glide); }
-  @keyframes change-icon { from { opacity:.1; transform:translateY(3px) scale(.9); } }
   @media(max-width:1100px) { .chapter-copy { left:7vw; } }
   @media(max-aspect-ratio:1/1) {
     .chapter-copy {

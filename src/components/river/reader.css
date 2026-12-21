@@ -57,6 +57,9 @@
 .reader-text li { list-style: disc; margin: 8px 0 8px 16px; }
 .reader-text li::marker, .reader-text strong, .reader-text [role=status] { color:var(--accent); }
 .reader-text strong, .reader-text small { font: 500 12px/1.6 var(--font-mono); }
+.reader-text .project-credit { display: flex; flex-wrap: wrap; column-gap: 8px; margin-top: 6px; }
+.project-credit span + span { color: var(--ink-secondary); }
+.project-credit span + span::before { content: "·"; margin-right: 8px; }
 .reader-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 14px; }
 .reader-links a, .reader summary, .contact-line { color: var(--ink); }
 .reader summary { padding: 10px 0; font-size: 13px; }
@@ -78,6 +81,10 @@
   .reader footer button, .contact-line a { font-size: 12px; text-align: start; }
   .reader footer button:last-child { text-align: end; }
   .reader h3 { font-size: 17px; }
+}
+@media (max-width: 480px) {
+  .reader-text .project-credit { flex-direction: column; }
+  .project-credit span + span::before { content: none; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .reader[open] {

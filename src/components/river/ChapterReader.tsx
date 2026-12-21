@@ -22,12 +22,16 @@ function Project({ project }: { project: ProjectItem }) {
   return (
     <article>
       <h3>{project.title}</h3>
+      <strong className="project-credit">
+        <span>{project.affiliation[locale]}</span>
+        <span>{project.role[locale]}</span>
+      </strong>
       <p>{project.summary[locale]}</p>
       <div className="reader-links">
         <strong>{project.headlineMetric}</strong>
         {project.links.map(({ url, label }) => (
           <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-            {label === "Live Website" && !en ? "Truy cập" : label}<ArrowUpRight size={15}/>
+            {label[locale]}<ArrowUpRight size={15}/>
           </a>
         ))}
       </div>
@@ -51,8 +55,8 @@ function Profile() {
         ? "I’m based in Ho Chi Minh City. At ZiniSoft, I build chatbots that search company knowledge bases and voice agents that can handle interruptions during a call."
         : "Mình sống và làm việc tại TP. Hồ Chí Minh. Ở ZiniSoft, mình xây dựng chatbot tra cứu tài liệu doanh nghiệp và trợ lý tổng đài AI có thể xử lý khi người gọi ngắt lời."}</p>
       <p>{en
-        ? "I also created OnlySpeak, an English practice app that gives feedback on individual sounds without saving voice recordings to disk."
-        : "Mình cũng phát triển OnlySpeak, ứng dụng luyện phát âm tiếng Anh giúp người học sửa từng âm mà không lưu bản ghi giọng nói xuống đĩa."}</p>
+        ? "Outside work, I created OnlySpeak, an English practice app that gives feedback on individual sounds without saving voice recordings to disk."
+        : "Ngoài công việc ở ZiniSoft, mình phát triển OnlySpeak, ứng dụng luyện phát âm tiếng Anh giúp người học sửa từng âm mà không lưu bản ghi xuống đĩa."}</p>
       <dl className="proofs">
         {UI_COPY.hero.proofs.map(proof => (
           <div key={proof.value}><dt>{proof.label[locale]}</dt><dd>{proof.value}</dd></div>
@@ -66,27 +70,28 @@ function Profile() {
   );
 }
 
-function Career() {
+function Career({ onSelectChapter }: Pick<ChapterReaderProps, "onSelectChapter">) {
   const { locale } = useApp();
   return (
     <>
       {EXPERIENCES.map(job => (
         <article key={job.id}>
-          <h3>{job.company}</h3>
-          <strong>{job.role[locale]} · {job.period[locale]}</strong>
+          <strong>{job.period[locale]}</strong>
+          <h3>{job.role[locale]}</h3>
+          <div>{job.company}</div>
           <p>{job.summary[locale]}</p>
-          {job.tracks.map(track => (
-            <details key={track.name}>
-              <summary>{track.name}</summary>
-              <ul>{track.bullets[locale].map(item => <li key={item}>{item}</li>)}</ul>
-            </details>
-          ))}
+          <div className="reader-links">
+            <button type="button" onClick={() => onSelectChapter("enterprise-ai")}>
+              {locale === "en" ? "Explore projects at ZiniSoft" : "Xem dự án tại ZiniSoft"}
+              <WindArrow />
+            </button>
+          </div>
         </article>
       ))}
       <article>
-        <h3>{EDUCATION.school[locale]}</h3>
         <strong>{EDUCATION.period} · GPA {EDUCATION.gpa}</strong>
-        <p>{EDUCATION.major[locale]}</p>
+        <h3>{EDUCATION.school[locale]}</h3>
+        <div>{EDUCATION.major[locale]}</div>
         <p>{EDUCATION.languages[locale]}</p>
       </article>
     </>
@@ -215,7 +220,7 @@ function ReaderPage({activeChapterId:chapter,onSelectChapter,onClose}:Omit<Chapt
         <div className="reader-text">
           {current.id === "intro" && <Profile/>}
           {current.id === "contact" && <Contact/>}
-          {current.id === "experience" && <Career/>}
+          {current.id === "experience" && <Career onSelectChapter={onSelectChapter}/>}
           {(current.id === "products" || current.id === "enterprise-ai") &&
             PROJECTS.filter(p => p.category === (current.id === "products" ? "products" : "ai-voice"))
               .map(p => <Project key={p.id} project={p}/>)}

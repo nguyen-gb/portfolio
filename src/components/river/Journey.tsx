@@ -5,6 +5,7 @@ import { Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Resume } from "@/components/Resume";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { useApp } from "@/components/Providers";
 import { CHAPTERS, IDENTITY, type ChapterId } from "@/data/portfolio";
 import { ChapterReader } from "./ChapterReader";
@@ -16,16 +17,16 @@ import "./journey.css";
 
 const stories = {
   "enterprise-ai": {
-    en: ["Enterprise AI", "Voice &", "language.", "At ZiniSoft, I build AI agents that answer questions and take calls. I cut search time from over 10 seconds to under 2 across a platform handling 10,000+ conversations a day.", "Explore AI systems"],
-    vi: ["AI doanh nghiệp", "Giọng nói &", "ngôn ngữ.", "Tại ZiniSoft, mình phát triển trợ lý AI trả lời tin nhắn và cuộc gọi. Mình giảm thời gian truy xuất từ hơn 10 giây xuống dưới 2 giây trên nền tảng xử lý hơn 10.000 hội thoại mỗi ngày.", "Xem hệ thống AI"],
+    en: ["Work at ZiniSoft", "Voice &", "language.", "I build Chatbot for messaging and VoiceBot for phone calls. On the chatbot platform, I cut average RAG query time from over 10 seconds to under 2.", "Explore AI systems"],
+    vi: ["Dự án tại ZiniSoft", "Giọng nói &", "ngôn ngữ.", "Mình phát triển Chatbot đa kênh và VoiceBot tổng đài. Trên nền tảng Chatbot, mình giảm thời gian truy vấn RAG trung bình từ hơn 10 giây xuống dưới 2 giây.", "Xem hệ thống AI"],
   },
   products: {
-    en: ["Selected projects", "OnlySpeak &", "NHCinema.", "I brought speech analysis to English practice with OnlySpeak. For NHCinema, I built real-time seat reservations across web and mobile.", "View projects"],
-    vi: ["Dự án tiêu biểu", "OnlySpeak &", "NHCinema.", "Với OnlySpeak, mình đưa công nghệ phân tích giọng nói vào việc luyện phát âm. Với NHCinema, mình đồng bộ ghế đặt theo thời gian thực trên web và điện thoại.", "Xem dự án"],
+    en: ["Personal & university projects", "OnlySpeak &", "NHCinema.", "I created OnlySpeak as a personal project to help people practice English pronunciation. For my university project, NHCinema, I built real-time seat reservations across web and mobile.", "View projects"],
+    vi: ["Dự án cá nhân & đồ án đại học", "OnlySpeak &", "NHCinema.", "OnlySpeak là dự án cá nhân mình xây dựng để giúp người học luyện phát âm tiếng Anh. Với đồ án đại học NHCinema, mình đồng bộ trạng thái ghế theo thời gian thực trên web và điện thoại.", "Xem dự án"],
   },
   experience: {
-    en: ["Experience", "From campus", "to ZiniSoft.", "I joined ZiniSoft in July 2023 while studying Software Technology at HCMUTE. Today I work across the stack, from live audio streams to visual tools for designing conversations.", "Work & education"],
-    vi: ["Kinh nghiệm", "Từ giảng đường", "đến ZiniSoft.", "Mình gia nhập ZiniSoft tháng 7/2023 khi còn học tại ĐH Sư phạm Kỹ thuật TP.HCM. Hiện mình làm việc từ tầng xử lý âm thanh trực tiếp đến giao diện thiết kế hội thoại.", "Công việc & học vấn"],
+    en: ["Experience", "From campus", "to ZiniSoft.", "I started working as a Fullstack Developer at ZiniSoft in July 2023, while I was still studying Software Technology at HCMUTE.", "Work & education"],
+    vi: ["Kinh nghiệm", "Từ giảng đường", "đến ZiniSoft.", "Tháng 7/2023, khi còn là sinh viên ngành Công nghệ Phần mềm tại HCMUTE, mình bắt đầu làm Fullstack Developer ở ZiniSoft.", "Công việc & học vấn"],
   },
   contact: {
     en: ["Get in touch", "Let’s build", "together.", "I’m open to full-stack, Python backend and AI engineering opportunities.", "Contact & skills"],
@@ -59,24 +60,13 @@ function CloudLine() {
 }
 
 function LakeControls({covered}:{covered:boolean}) {
-  const { locale, theme, toggleTheme, toggleLocale } = useApp();
+  const { locale, theme, toggleTheme } = useApp();
   const en=locale==="en", dark=theme==="dark";
   const cv=en?"View CV":"Xem CV";
-  const language=en?"Chuyển sang tiếng Việt":"Switch to English";
   const light=dark ? (en?"Light mode":"Giao diện sáng") : (en?"Dark mode":"Giao diện tối");
   return (
     <>
       <div className="sky-tools">
-        <button className="language" type="button" onClick={toggleLocale} aria-label={language} title={language}>
-          <span key={locale}>{en?"VI":"EN"}</span>
-        </button>
-        <button className="lighting" type="button" onClick={toggleTheme} aria-label={light} title={light}>
-          {dark ? <Sun size={23}/> :
-            <svg viewBox="0 0 26 26" width="25" height="25" aria-hidden="true">
-              <path d="M12 3a10 10 0 1 0 11 13A10 10 0 0 1 12 3Z"/>
-              <path d="M19 1q0 5-4 5 4 0 4 5 0-5 4-5-4 0-4-5Z" fill="currentColor" stroke="none"/>
-            </svg>}
-        </button>
         <Link className="cv" href="/resume" aria-label={cv} title={cv} prefetch={false}
           onNavigate={event=>{
             // Keep the running scene and the original scroll history entry.
@@ -86,6 +76,14 @@ function LakeControls({covered}:{covered:boolean}) {
           }}>
           CV
         </Link>
+        <button className="lighting" type="button" onClick={toggleTheme} aria-label={light} title={light}>
+          {dark ? <Sun size={23}/> :
+            <svg viewBox="0 0 26 26" width="25" height="25" aria-hidden="true">
+              <path d="M12 3a10 10 0 1 0 11 13A10 10 0 0 1 12 3Z"/>
+              <path d="M19 1q0 5-4 5 4 0 4 5 0-5 4-5-4 0-4-5Z" fill="currentColor" stroke="none"/>
+            </svg>}
+        </button>
+        <LanguageToggle/>
         <CloudLine/>
       </div>
       <Sound en={en} covered={covered}/>
