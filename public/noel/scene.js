@@ -142,17 +142,17 @@ function snowShow(canvas,assets,makeCanvas) {
       p.drawImage(assets[imageKeys[i]],55,57,790,1054);
     })
   }
-  function card(i,x,y,w,r,alpha,focus){
+  function card(i,x,y,w,r,alpha,focus,face=1){
     if(alpha<.005)return;
     let h=w*1168/900;
-    if(alpha>.34)cardRects[i]={x,y,w,h};
-    c.save();c.translate(x,y);c.rotate(r);c.globalAlpha=clamp(alpha);
-    if(focus<.95){
+    if(alpha>.34)cardRects[i]={x,y,w:w*face,h};
+    c.save();c.translate(x,y);c.rotate(r);c.scale(face,1);c.globalAlpha=clamp(alpha);
+    if(focus<.99){
       let k=1-focus,wire=37*k;
-      c.lineWidth=2;c.strokeStyle='#ffde88';
+      c.save();c.globalAlpha*=k;c.lineWidth=2;c.strokeStyle='#ffde88';
       c.beginPath();c.moveTo(0,-h/2);c.lineTo(0,-h/2-wire);c.stroke();
       light(0,-h/2-wire,28);
-      c.fillStyle='#ffeeba';c.beginPath();c.arc(0,-h/2-wire,3.5,0,tau);c.fill();
+      c.fillStyle='#ffeeba';c.beginPath();c.arc(0,-h/2-wire,3.5,0,tau);c.fill();c.restore();
     }
     stamp(shade,0,12,w*1.5,h*1.44,.9);
     stamp(framed(i),0,0,w,h);
@@ -355,15 +355,68 @@ function snowShow(canvas,assets,makeCanvas) {
   }
   function tree(t,chosen){
     const gallery=motion.gallery,small=min(1,W/550);
-    const start=5.12,period=3.48,last=start+period*4;
     const finish=ease(20.03,22.24,t);
-    const index=chosen==null?Math.floor((t-start)/period):chosen;
-    const valid=index>=0&&index<4;
-    const u=chosen==null?(t-start)/period-index:.5;
-    const focus=valid?(chosen==null?ease(0,.235,u)*(1-ease(.73,1,u)):motion.focus??1):0;
-    const auto=gallery?0:(t<start?-.12+.12*ease(2.32,start,t):tau*clamp((t-start)/(last-start)));
-    const turn=(motion.turn||0)+auto+ease(19.35,21.45,t)*2.65+(1-ease(1.1,3.06,t))*3;
-    T=wide?W*.704:X;
+    // One half turn per portrait. The rotation slows near the front and
+    // accelerates at the sides, with both frames visible during the handoff.
+    const period=3.44, phase=(t-5.12)/period;
+    const sweep=phase*PI+.45*sin(tau*phase);
+    const show=gallery?0:ease(4.12,5.32,t)*(1-ease(18.68,19.88,t));
+    const spin=gallery?0:(t<5.12?-.12+.12*ease(2.32,4.12,t):t>18.88?2*tau:sweep);
+    const turn=(motion.turn||0)+spin+ease(19.88,21.45,t)*2.65+(1-ease(1.1,3.06,t))*3;
+    const groupAngle=turn+(t<12?1:-1)*show*3.6;
+    const manual=chosen==null?0:(motion.focus??1);
+    T=wide?mix(W*.704,X,show):X;
+    const frames=[];
+    let focus=manual;
+    for(let i=0;i<4;i++){
+      // All four hang on the branches at the beginning and end.
+      if(show<1){
+        const bottom=i>=2,side=i%2?-1:1;
+        const theta=groupAngle+side*(bottom?.91:1.02)+(bottom?.08:-.035);
+        const radius=(bottom?187:124)*small,depth=cos(theta),pr=1440/(1440-radius*depth);
+        const v=ease(2.46+i*.15,3.04+i*.15,t)*(1-ease(19.99,20.69,t));
+        const z=chosen===i?manual:0;
+        const w=(bottom?146:137)*small*pr*(v+.11*sin(v*PI));
+        const x=T+sin(theta)*radius*pr;
+        const y=456+((bottom?595:359)-456)*pr+sin(time*1.8+i)*3.2-(1-v)*54;
+        const r=side*.061+.053*sin(time*1.58+i*2.3)+.035*sin(theta);
+        // Suppress the far side of the hanging orbit once its portrait takes over.
+        const passed=show>0&&abs(theta-(t<12?0:2*tau))>2.18;
+        const alpha=passed?0:ease(-.56,.27,depth)*v;
+        if(alpha>.005||z>0)frames.push({i,x:mix(x,wide?W*.272:X,z),y:mix(y,457,z),
+          w:mix(w,min(W*.847,478)*1.026,z),r:r*(1-z),alpha:mix(alpha,1,z),
+          face:1-.39*(1-ease(-.52,.42,depth))*(1-z),depth:depth+z*2,z});
+      }
+      if(gallery)continue;
+      // Use an unwrapped angle so each portrait only comes forward once.
+      const theta=sweep-(i+.5)*PI;
+      if(abs(theta)>2.35)continue;
+      const depth=cos(theta),side=sin(theta);
+      const alpha=ease(-.68,.48,depth);
+      if(alpha<.005)continue;
+      const radius=min(W*.326,278),pr=1440/(1440-radius*depth);
+      const z=1-ease(.15,.84,abs(theta));
+      const lean=side*(1-z);
+      const centerTime=(phase-i-.5)*period;
+      const full=min(W*.826,558)*(1+.024*centerTime);
+      const w=mix(158*small*pr,full,z);
+      const x=T+radius*pr*side*(1-.945*z);
+      const y=mix(458+66*(1-depth)+18*side,503+centerTime*8,z);
+      const face=1-(1-z)*(.58*(1-ease(-.5,1,depth)));
+      const r=.095*lean+.015*centerTime*z;
+      frames.push({i,x,y,w,r,alpha,face,depth,z,centerTime});
+      focus=max(focus,z);
+    }
+    frames.sort((a,b)=>a.depth-b.depth);
+    function paintFrame(f){
+      const {i,x,y,w,r,alpha,z,face,centerTime}=f;
+      if(z>0)light(x,y,w*1.55,.41*z);
+      card(i,x,y,w,r,alpha,z,face);
+      if(centerTime!=null&&centerTime>-.7&&centerTime<.78){
+        c.save();c.globalAlpha=.59*z;
+        burst(x,y-w*.59,(centerTime+.7)*1.28,w*.6);c.restore();
+      }
+    }
     const fade=1-ease(1.68,3,t);
     stamp(assets.village,X,500,max(1777,W),1000);
     c.fillStyle='rgba(1,11,40,'+(.4+.14*fade+.31*finish)+')';c.fillRect(0,0,W,1000);
@@ -374,52 +427,34 @@ function snowShow(canvas,assets,makeCanvas) {
     c.fillStyle=disc;c.beginPath();c.arc(moonX,moonY,min(44,.075*W),0,tau);c.fill();c.restore();
     flight(gallery?(time%23)/5.8:(t-1.51)/4.6);
     if(wide){
-      const a=ease(1.43,2.58,t)*(1-focus)*(1-finish);
+      const a=ease(1.43,2.58,t)*(1-show)*(1-focus)*(1-finish);
       title(W*.251,423,min(W*.387,499),a);
       type('GỬI VỢ TÈO',W*.251,638,19,'bold','#ffe3a5',a,4.8)
     }
     if(!wide&&t<20.6){
-      const a=ease(2.54,3.61,t)*(1-focus)*(1-ease(19.7,20.51,t))*(gallery?0:1);
+      const a=ease(2.54,3.61,t)*(1-show)*(1-focus)*(1-ease(19.7,20.51,t))*(gallery?0:1);
       type('GỬI VỢ TÈO',X,900,21*small,'bold','#ffe5a8',a,4.5);
     }
     if(t<1.8)burst(X,560,t-.34,277*small);
-    fir(t,turn,small,finish);
-    // Four gilded frames ride on two different orbits and face the viewer.
-    const frames=[];
-    for(let i=0;i<4;i++){
-      const bottom=i>=2;
-      let theta=turn+(i%2?1:-1)*(bottom?.91:1.02)+(bottom?.08:-.035);
-      const radius=(bottom?187:124)*small,depth=cos(theta);
-      const pr=1440/(1440-radius*depth);
-      const x=T+sin(theta)*radius*pr;
-      const y=456+((bottom?595:359)-456)*pr+sin(time*1.8+i)*3.2;
-      const r=(i%2?1:-1)*.061+.053*sin(time*1.58+i*2.3)+.035*sin(theta);
-      const size=(bottom?146:137)*small*pr;
-      const v=ease(2.46+i*.15,3.04+i*.15,t)*(1-ease(19.99,20.69,t));
-      const alpha=ease(-.57,.26,depth)*v;
-      frames.push({i,x,y:y-(1-v)*54,w:size*(v+.11*sin(v*PI)),r,alpha,depth})
-    }
-    frames.sort((a,b)=>a.depth-b.depth);
+    // Draw far-side frames under the needles and near-side frames on top.
+    // Blend across the tangent to avoid a one-frame pop where branches overlap.
     for(const f of frames){
-      if(f.i===index&&valid)continue;
-      if(f.alpha>.005)card(f.i,f.x,f.y,f.w,f.r,f.alpha,0)
+      if(f.z||f.depth>=.2)continue;
+      const near=ease(-.2,.2,f.depth);
+      const front=f.alpha*near;
+      paintFrame({...f,alpha:(f.alpha-front)/(1-front)});
+      f.alpha=front;
     }
+    fir(t,turn,small,finish);
+    for(const f of frames)if(!f.z&&f.alpha>.005)paintFrame(f);
     if(focus>0){
-      c.fillStyle='rgba(0,7,27,'+focus*(wide?.33:.72)+')';c.fillRect(0,0,W,1000);
+      c.fillStyle='rgba(0,7,27,'+focus*(wide&&gallery?.33:.7)+')';c.fillRect(0,0,W,1000);
       for(const [i,j,s,r,d] of motes){
         const x=i*W+sin(time+d*9)*30,y=(j*1120+1160-13*t)%1120-55;
         stamp(s>.36?amber:ice,x,y,6+75*r,6+75*r,focus*(.14+.22*s))
       }
     }
-    if(valid){
-      const f=frames.find(v=>v.i===index),dest=wide?W*.272:X;
-      const full=min(W*(wide?.447:.847),gallery?478:556)*(1+.052*u);
-      const x=mix(f.x,dest,focus),y=mix(f.y,(gallery?457:506)+(u-.5)*23,focus);
-      const angle=mix(f.r,.046*(u-.5),focus),w=mix(f.w,full,focus);
-      if(focus>0)light(x,y,w*1.6,.42*focus);
-      card(index,x,y,w,angle,mix(f.alpha,1,focus),focus);
-      if(u>.04&&u<.45){c.save();c.globalAlpha=.7;burst(x,y-w*.59, (u-.04)*4,w*.62);c.restore()}
-    }
+    for(const f of frames)if(f.z)paintFrame(f);
     if(t>20){
       let a=ease(21.33,22.06,t),k=min(1.13,W/510);
       const cycle=t<26?t:22+(4+(motion.ending||0))%5;
@@ -430,10 +465,10 @@ function snowShow(canvas,assets,makeCanvas) {
       const heartW=min(W*.36,248);
       stamp(shade,X,280,heartW*1.5,heartW*1.2,a*.94);
       title(X,280,min(295,W*.445),a);
-      type('Vợ Tèo ơi,',X,558,38*k,'italic','#ffe4ae',a);
-      const lines=['Chúc em Giáng sinh vui vẻ nhé!','Mong em luôn khỏe mạnh, cười nhiều','và làm được những điều mình thích.'];
-      lines.forEach((line,i)=>type(line,X,621+i*41,k*23,'normal','#fffcf5',ease(21.62+i*.12,22.29+i*.12,t)));
-      type('Chồng Tèo',X,779,31*k,'italic','#ffda8a',ease(22.08,22.96,t));
+      type('Chúc vợ Tèo',X,566,38*k,'italic','#ffe4ae',a);
+      type('giáng sinh vui vẻ, hạnh phúc',X,626,26*k,'normal','#fffcf5',ease(21.62,22.29,t));
+      type('và ngày càng xinh đẹp hehehe',X,674,26*k,'normal','#fffcf5',ease(21.74,22.41,t));
+      type('Chồng Tèo',X,760,31*k,'italic','#ffda8a',ease(22.08,22.96,t));
     }
     return max(focus*.99,finish*.85,.38);
   }

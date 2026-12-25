@@ -35,7 +35,7 @@ function state(next){
   if(next==='photo')canvas.setAttribute('aria-label','Ảnh '+(photo+1)+' của Vợ Tèo. Chạm để thu nhỏ');
   if(next==='end')canvas.setAttribute('aria-label','Trái tim ánh sáng và pháo hoa');
   controls.classList.toggle('asleep',next==='playing');
-  if(next==='end')message.textContent='Vợ Tèo ơi, chúc em Giáng sinh vui vẻ nhé! Mong em luôn khỏe mạnh, cười nhiều và làm được những điều mình thích. Chồng Tèo.';
+  if(next==='end')message.textContent='Chúc vợ Tèo giáng sinh vui vẻ, hạnh phúc và ngày càng xinh đẹp hehehe — Chồng Tèo';
   if(next==='ready')canvas.setAttribute('aria-label','Mở hộp quà và phát nhạc');
   if(next==='playing'||next==='gallery')canvas.setAttribute('aria-label','Cây thông Noel treo bốn ảnh của Vợ Tèo');
 }
@@ -73,8 +73,8 @@ function explore(){
   returnToShow=mode==='playing'||mode==='paused';
   if(returnToShow){
     song.pause();
-    const u=Math.max(0,Math.min(1,(t-2.32)/2.8));
-    motion.turn=t<5.12?-.12+.12*u*u*(3-2*u):2*Math.PI*Math.min(1,(t-5.12)/13.92);
+    const u=Math.max(0,Math.min(1,(t-2.32)/1.8));
+    motion.turn=-.12+.12*u*u*(3-2*u);
   }else motion.turn=0;
   rest=now+3;speed=0;photo=null;motion.focus=zoom=0;state('gallery');
 }
@@ -177,7 +177,7 @@ function tap(x,y){
   if(mode==='ready'){start();return}
   if(mode==='photo'){browse();return}
   const i=rects.findIndex(d=>d&&Math.abs(d.x-x)<d.w*.53&&Math.abs(d.y-y)<d.h*.53);
-  if(i>=0&&(mode==='gallery'||((mode==='playing'||mode==='paused')&&((t>=3.34&&t<5.14)||(t>=19&&t<19.7))))){
+  if(i>=0&&(mode==='gallery'||((mode==='playing'||mode==='paused')&&((t>=3.34&&t<4.24)||(t>=19.78&&t<20))))){
     if(mode!=='gallery')explore();
     viewPhoto(i);return
   }
